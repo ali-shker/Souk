@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { getProductById, getStock } from "@/lib/products";
+import type { CartProduct } from "@/lib/catalog-types";
+import { getStock } from "@/lib/stock";
 
 export type CartLine = {
   productId: string;
@@ -29,9 +30,9 @@ const storedSchema = z.object({
 });
 
 /**
- * Turns whatever is in storage into valid cart lines. Invalid JSON, an old
- * shape, unknown products/colours/sizes and sold-out items are dropped, and
- * quantities are clamped to stock.
+ * Turns whatever is in storage into structurally valid cart lines: invalid
+ * JSON, an old shape and malformed lines are dropped, duplicates are merged.
+ * Product checks need catalog data, so they happen in reconcileLines.
  */
 export function sanitizeLines(raw: unknown): CartLine[] {
   const stored = storedSchema.safeParse(raw);
@@ -42,22 +43,35 @@ export function sanitizeLines(raw: unknown): CartLine[] {
     const parsed = lineSchema.safeParse(candidate);
     if (!parsed.success) continue;
     const line = parsed.data;
-
-    const product = getProductById(line.productId);
-    if (!product) continue;
-    if (!product.colours.some((c) => c.name === line.colour)) continue;
-    if (product.sizes ? !product.sizes.some((s) => s.label === line.size) : line.size !== null) {
-      continue;
-    }
-
-    const stock = getStock(product, line.size);
-    if (stock <= 0) continue;
-
     const key = lineKey(line);
-    const quantity = Math.min(stock, (merged.get(key)?.quantity ?? 0) + line.quantity);
-    merged.set(key, { ...line, quantity });
+    merged.set(key, { ...line, quantity: (merged.get(key)?.quantity ?? 0) + line.quantity });
   }
   return [...merged.values()];
+}
+
+/**
+ * Checks lines against loaded catalog data: unknown products, colours and
+ * sizes and sold-out items are dropped, and quantities are clamped to stock.
+ * Lines whose product hasn't loaded yet (`products` lacks the id and
+ * `missing` doesn't list it) are kept untouched.
+ */
+export function reconcileLines(
+  lines: CartLine[],
+  products: ReadonlyMap<string, CartProduct>,
+  missing: ReadonlySet<string>,
+): CartLine[] {
+  return lines.flatMap((line) => {
+    if (missing.has(line.productId)) return [];
+    const product = products.get(line.productId);
+    if (!product) return [line];
+    if (!product.colours.some((c) => c.name === line.colour)) return [];
+    if (product.sizes ? !product.sizes.some((s) => s.label === line.size) : line.size !== null) {
+      return [];
+    }
+    const stock = getStock(product, line.size);
+    if (stock <= 0) return [];
+    return [{ ...line, quantity: Math.min(stock, line.quantity) }];
+  });
 }
 
 function readStorage(): CartLine[] {

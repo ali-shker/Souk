@@ -116,7 +116,7 @@ function CartLineItem({ line, onNavigate }: { line: DetailedLine; onNavigate: ()
   return (
     <li className="flex gap-3">
       <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-md bg-muted">
-        <Image src={product.images[0]} alt={product.name} fill sizes="80px" className="object-cover" />
+        <Image src={product.image} alt={product.name} fill sizes="80px" className="object-cover" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-start justify-between gap-2">

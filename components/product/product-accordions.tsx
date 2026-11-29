@@ -7,7 +7,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { formatCount, formatPrice } from "@/lib/format";
-import type { Product, Seller } from "@/lib/mock-data";
+import type { Product, Seller } from "@/lib/catalog-types";
 
 const trigger = "py-4 text-base hover:no-underline";
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Product } from "@/lib/mock-data";
+import type { Product } from "@/lib/catalog-types";
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -13,7 +13,7 @@ export type SortKey = (typeof SORT_OPTIONS)[number]["value"];
 
 export type CatalogFilters = {
   q?: string;
-  /** Seller ids. */
+  /** Seller slugs. */
   sellers: string[];
   /** Whole dollars. */
   min?: number;
@@ -81,7 +81,7 @@ export function filterAndSortProducts(list: Product[], filters: CatalogFilters):
   return list
     .filter((p) => {
       if (q && !p.name.toLowerCase().includes(q)) return false;
-      if (filters.sellers.length > 0 && !filters.sellers.includes(p.sellerId)) return false;
+      if (filters.sellers.length > 0 && !filters.sellers.includes(p.sellerSlug)) return false;
       if (filters.min !== undefined && p.price < filters.min * 100) return false;
       if (filters.max !== undefined && p.price > filters.max * 100) return false;
       if (filters.rating !== undefined && p.rating < filters.rating) return false;
@@ -129,15 +129,17 @@ export function clearedFilters(filters: CatalogFilters): CatalogFilters {
 /* Seller shop page params: ?category=…&sort=…                          */
 /* ------------------------------------------------------------------ */
 
-const CATEGORY_SLUGS = ["fashion", "jewelry", "home-living", "beauty", "art", "accessories"] as const;
-
 const shopSchema = z.object({
-  category: z.preprocess(first, z.enum(CATEGORY_SLUGS).optional().catch(undefined)),
+  category: z.preprocess(
+    first,
+    z.string().regex(/^[a-z0-9-]{1,60}$/).optional().catch(undefined),
+  ),
   sort: z.preprocess(first, z.enum(["newest", "price-asc", "price-desc", "rating"]).catch("newest")),
 });
 
 export type SellerShopParams = {
-  category?: (typeof CATEGORY_SLUGS)[number];
+  /** Category slug; slugs the seller doesn't list in show an empty state. */
+  category?: string;
   sort: SortKey;
 };
 

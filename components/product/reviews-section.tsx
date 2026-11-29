@@ -1,6 +1,6 @@
 import { Stars } from "@/components/product/star-rating";
 import { formatCount, formatDate } from "@/lib/format";
-import type { Product, Review } from "@/lib/mock-data";
+import type { Product, Review } from "@/lib/catalog-types";
 import type { RatingSummary } from "@/lib/products";
 
 type ReviewsSectionProps = {

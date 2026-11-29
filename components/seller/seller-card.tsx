@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { VerifiedMark } from "@/components/seller/seller-badge";
 import { formatCount } from "@/lib/format";
-import type { Seller } from "@/lib/mock-data";
+import type { Seller } from "@/lib/catalog-types";
 
 export function SellerCard({ seller }: { seller: Seller }) {
   return (

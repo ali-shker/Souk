@@ -31,19 +31,22 @@ import {
   getSellerById,
 } from "@/lib/products";
 
-export function generateStaticParams() {
-  return getProducts().map((product) => ({ slug: product.slug }));
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  // Without a database (e.g. CI builds), render product pages on demand instead.
+  if (!process.env.DATABASE_URL) return [];
+  return (await getProducts()).map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "Product not found" };
 
-  const seller = getSellerById(product.sellerId);
-  const title = seller ? `${product.name} by ${seller.name}` : product.name;
+  const title = `${product.name} by ${product.sellerName}`;
   return {
     title,
     description: product.description,
@@ -51,24 +54,28 @@ export async function generateMetadata({
       title,
       description: product.description,
       type: "website",
-      images: [{ url: product.images[0], width: 1200, height: 1500, alt: product.name }],
+      images: product.images[0]
+        ? [{ url: product.images[0], width: 1200, height: 1500, alt: product.name }]
+        : undefined,
     },
   };
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const seller = getSellerById(product.sellerId);
-  const category = getCategory(product.category);
+  const [seller, category, moreFromSeller, related] = await Promise.all([
+    getSellerById(product.sellerId),
+    getCategory(product.category),
+    getMoreFromSeller(product, 4),
+    getRelatedProducts(product, 4),
+  ]);
   if (!seller || !category) notFound();
 
-  const reviews = getReviews(product.id);
+  const reviews = getReviews(product.slug);
   const summary = getRatingSummary(product);
-  const moreFromSeller = getMoreFromSeller(product, 4);
-  const related = getRelatedProducts(product, 4);
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 pb-28 md:px-6 lg:px-8 lg:pb-8">
@@ -120,7 +127,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             )}
           </div>
 
-          <PurchaseForm product={product} />
+          <PurchaseForm product={product} seller={seller} />
 
           <WishlistButton productId={product.id} productName={product.name} variant="inline" />
 

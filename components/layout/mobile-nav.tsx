@@ -63,18 +63,8 @@ export function MobileNav({ categories }: { categories: NavCategory[] }) {
                         All {category.name.toLowerCase()}
                       </Link>
                     </li>
-                    {category.sellers.map((seller) => (
-                      <li key={seller.id}>
-                        <Link
-                          href={`/shop/${category.slug}?seller=${seller.id}`}
-                          onClick={close}
-                          className="flex min-h-11 items-center rounded-sm text-muted-foreground no-underline! hover:text-foreground"
-                        >
-                          {seller.name}
-                        </Link>
-                      </li>
-                    ))}
                   </ul>
+                  <p className="pb-3 pl-3 text-sm text-muted-foreground">{category.description}</p>
                 </AccordionContent>
               </AccordionItem>
             ))}

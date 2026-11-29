@@ -1,6 +1,6 @@
 import { SectionHeading } from "@/components/home/section-heading";
 import { ProductGrid } from "@/components/product/product-card";
-import type { Product } from "@/lib/mock-data";
+import type { Product } from "@/lib/catalog-types";
 
 type ProductRowProps = {
   id: string;

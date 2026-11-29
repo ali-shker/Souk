@@ -6,8 +6,8 @@ import { SearchField } from "@/components/layout/search-field";
 import { WishlistLink } from "@/components/wishlist/wishlist-link";
 import { getNavCategories } from "@/lib/nav";
 
-export function SiteHeader() {
-  const categories = getNavCategories();
+export async function SiteHeader() {
+  const categories = await getNavCategories();
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85">

@@ -2,8 +2,12 @@
   "permissions": {
     "allow": [
       "mcp__playwright",
+      "mcp__sentry",
       "Bash(pnpm test:e2e:*)",
       "Bash(pnpm exec playwright:*)"
+    ],
+    "deny": [
+      "Read(./.env.sentry-build-plugin)"
     ]
   },
   "hooks": {

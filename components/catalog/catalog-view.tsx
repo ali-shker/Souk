@@ -22,28 +22,30 @@ import {
   type RawSearchParams,
 } from "@/lib/catalog";
 import { pluralize } from "@/lib/format";
-import type { Category } from "@/lib/mock-data";
-import { getCategories, getProducts, getSellers } from "@/lib/products";
+import type { Category } from "@/lib/catalog-types";
+import { getCategories, getProducts, getProductsByCategory, getSellers } from "@/lib/products";
 
 type CatalogViewProps = {
   category?: Category;
   searchParams: RawSearchParams;
 };
 
-export function CatalogView({ category, searchParams }: CatalogViewProps) {
+export async function CatalogView({ category, searchParams }: CatalogViewProps) {
   const filters = parseCatalogParams(searchParams);
   const basePath = category ? `/shop/${category.slug}` : "/shop";
-  const pool = category
-    ? getProducts().filter((p) => p.category === category.slug)
-    : getProducts();
+  const [pool, categories, sellers] = await Promise.all([
+    category ? getProductsByCategory(category.slug) : getProducts(),
+    getCategories(),
+    getSellers(),
+  ]);
   const results = filterAndSortProducts(pool, filters);
 
   const filterProps = {
     basePath,
     filters,
     activeCategory: category?.slug,
-    categories: getCategories().map((c) => ({ value: c.slug, label: c.name })),
-    sellers: getSellers().map((s) => ({ value: s.id, label: s.name })),
+    categories: categories.map((c) => ({ value: c.slug, label: c.name })),
+    sellers: sellers.map((s) => ({ value: s.slug, label: s.name })),
   };
 
   const title = category?.name ?? "Shop all";

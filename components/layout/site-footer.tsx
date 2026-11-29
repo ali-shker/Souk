@@ -3,8 +3,8 @@ import Link from "next/link";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { getCategories } from "@/lib/products";
 
-export function SiteFooter() {
-  const categories = getCategories();
+export async function SiteFooter() {
+  const categories = await getCategories();
 
   return (
     <footer className="mt-auto border-t bg-secondary/60">

@@ -3,21 +3,23 @@ import Image from "next/image";
 
 import { VerifiedMark } from "@/components/seller/seller-badge";
 import { formatCount } from "@/lib/format";
-import type { Seller } from "@/lib/mock-data";
+import type { Seller } from "@/lib/catalog-types";
 
 export function SellerHero({ seller }: { seller: Seller }) {
   return (
     <section aria-labelledby="seller-name">
       <div className="relative aspect-[3/1] overflow-hidden rounded-xl bg-muted md:aspect-[4/1]">
-        <Image
-          src={seller.banner}
-          alt=""
-          fill
-          preload
-          loading="eager"
-          sizes="(min-width: 1280px) 1216px, 100vw"
-          className="object-cover"
-        />
+        {seller.banner && (
+          <Image
+            src={seller.banner}
+            alt=""
+            fill
+            preload
+            loading="eager"
+            sizes="(min-width: 1280px) 1216px, 100vw"
+            className="object-cover"
+          />
+        )}
       </div>
 
       <div className="flex flex-col gap-3 px-1 md:flex-row md:items-start md:gap-6 md:px-6">

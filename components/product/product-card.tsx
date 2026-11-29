@@ -4,8 +4,7 @@ import Link from "next/link";
 import { Price } from "@/components/product/price";
 import { StarRating } from "@/components/product/star-rating";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
-import type { Product } from "@/lib/mock-data";
-import { getSellerById } from "@/lib/products";
+import type { Product } from "@/lib/catalog-types";
 import { cn } from "@/lib/utils";
 
 type ProductCardProps = {
@@ -18,7 +17,6 @@ type ProductCardProps = {
 const SIZES = "(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw";
 
 export function ProductCard({ product, priority = false, className }: ProductCardProps) {
-  const seller = getSellerById(product.sellerId);
   const onSale = product.compareAtPrice !== undefined && product.compareAtPrice > product.price;
 
   return (
@@ -59,7 +57,7 @@ export function ProductCard({ product, priority = false, className }: ProductCar
       />
 
       <div className="mt-3 flex flex-1 flex-col gap-1">
-        {seller && <p className="truncate text-xs text-muted-foreground">{seller.name}</p>}
+        <p className="truncate text-xs text-muted-foreground">{product.sellerName}</p>
         <h3 className="line-clamp-2 font-sans text-sm leading-snug font-medium">
           <Link
             href={`/products/${product.slug}`}

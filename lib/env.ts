@@ -24,23 +24,25 @@ function shouldSkipValidation() {
   );
 }
 
-let cached: Env | undefined;
+const cached = new Map<keyof Env, unknown>();
 
-function loadEnv(): Env {
-  if (cached) return cached;
-  if (shouldSkipValidation()) return process.env as unknown as Env;
+/** Validates one variable on first read, so e.g. the catalog works before auth is configured. */
+function readVar<K extends keyof Env>(key: K): Env[K] {
+  if (shouldSkipValidation()) return process.env[key] as Env[K];
+  if (cached.has(key)) return cached.get(key) as Env[K];
 
-  const parsed = envSchema.safeParse(process.env);
+  const parsed = envSchema.shape[key].safeParse(process.env[key]);
   if (!parsed.success) {
-    throw new Error(`Invalid environment variables:\n${z.prettifyError(parsed.error)}`);
+    throw new Error(`Invalid environment variable ${key}:\n${z.prettifyError(parsed.error)}`);
   }
-  cached = parsed.data;
-  return cached;
+  cached.set(key, parsed.data);
+  return parsed.data as Env[K];
 }
 
-/** Typed, lazily validated env. Read it on the server only. */
+/** Typed, lazily validated env (per variable). Read it on the server only. */
 export const env: Env = new Proxy({} as Env, {
   get(_target, key) {
-    return loadEnv()[key as keyof Env];
+    if (typeof key !== "string" || !(key in envSchema.shape)) return undefined;
+    return readVar(key as keyof Env);
   },
 });

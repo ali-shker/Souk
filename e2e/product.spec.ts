@@ -115,7 +115,9 @@ test("Add to cart is disabled until a size is picked; sold-out sizes are disable
   await gotoPage(page, SIZED.path);
 
   await expect(addButton(page, "Select a size")).toBeDisabled();
-  await expect(page.getByText("Select a size to add this to your cart.")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Select a size to add this to your cart."),
+  ).toBeVisible();
   await expect(page.getByRole("radio", { name: "M, sold out" })).toBeDisabled();
 
   await pickSize(page, "S");

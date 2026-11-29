@@ -1,7 +1,7 @@
 import { RotateCcw, Truck } from "lucide-react";
 
 import { formatPrice } from "@/lib/format";
-import type { Seller } from "@/lib/mock-data";
+import type { Seller } from "@/lib/catalog-types";
 
 export function SellerPolicies({ seller }: { seller: Seller }) {
   return (

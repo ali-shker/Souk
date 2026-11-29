@@ -9,10 +9,14 @@ import { HERO_IMAGE } from "@/lib/mock-data";
 import { getCategories, getNewArrivals, getSellers } from "@/lib/products";
 import { cn } from "@/lib/utils";
 
-export default function HomePage() {
-  const categories = getCategories();
-  const sellers = getSellers();
-  const newArrivals = getNewArrivals(8);
+export const revalidate = 3600;
+
+export default async function HomePage() {
+  const [categories, sellers, newArrivals] = await Promise.all([
+    getCategories(),
+    getSellers(),
+    getNewArrivals(8),
+  ]);
 
   return (
     <>

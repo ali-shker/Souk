@@ -29,7 +29,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/sellers/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const seller = getSellerBySlug(slug);
+  const seller = await getSellerBySlug(slug);
   if (!seller) return { title: "Shop not found" };
 
   const title = `${seller.name}: shop on Souk`;
@@ -40,28 +40,35 @@ export async function generateMetadata({
       title,
       description: seller.bio,
       type: "website",
-      images: [{ url: seller.banner, width: 1600, alt: `${seller.name} shop banner` }],
+      images: seller.banner
+        ? [{ url: seller.banner, width: 1600, alt: `${seller.name} shop banner` }]
+        : undefined,
     },
   };
 }
 
 export default async function SellerPage({ params, searchParams }: PageProps<"/sellers/[slug]">) {
   const { slug } = await params;
-  const seller = getSellerBySlug(slug);
+  const seller = await getSellerBySlug(slug);
   if (!seller) notFound();
 
-  const shopParams = parseSellerShopParams(await searchParams);
+  const parsedParams = parseSellerShopParams(await searchParams);
   const basePath = `/sellers/${seller.slug}`;
 
-  const allItems = getProductsBySeller(seller.id);
-  const categories = getSellerCategories(seller.id);
+  const [allItems, categories, reviews, activeCategory] = await Promise.all([
+    getProductsBySeller(seller.id),
+    getSellerCategories(seller.id),
+    getSellerReviews(seller.id, 6),
+    parsedParams.category ? getCategory(parsedParams.category) : undefined,
+  ]);
+  // Unknown categories are ignored (show everything).
+  const shopParams = { ...parsedParams, category: activeCategory?.slug };
   const sortOnly: CatalogFilters = { sellers: [], freeShipping: false, sort: shopParams.sort };
   const items = filterAndSortProducts(
     shopParams.category ? allItems.filter((p) => p.category === shopParams.category) : allItems,
     sortOnly,
   );
-  const reviews = getSellerReviews(seller.id, 6);
-  const emptyCategoryName = shopParams.category ? getCategory(shopParams.category)?.name : undefined;
+  const emptyCategoryName = activeCategory?.name;
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-4 pb-8 md:px-6 md:pt-6 lg:px-8">

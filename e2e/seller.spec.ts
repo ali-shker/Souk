@@ -25,7 +25,8 @@ test("loads the shop: one h1, details, policies and items with the seller on eac
   await expect(page).toHaveTitle(`${SHOP.name}: shop on Souk`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(SHOP.name);
-  await expect(page.getByText("Verified seller")).toBeAttached();
+  // Scoped to <main>: while the page streams, React briefly keeps a hidden copy of it.
+  await expect(page.getByRole("main").getByText("Verified seller")).toBeAttached();
 
   const details = page.getByRole("list", { name: "Shop details" });
   await expect(details).toContainText("Austin, TX");
@@ -106,10 +107,11 @@ test("keyboard: the sort select reorders items and keeps the category", async ({
 test("empty state: a category with no items offers to show everything", async ({ page }) => {
   await gotoPage(page, `${SHOP.path}?category=art`);
   await expect(itemCount(page)).toHaveText("0 items");
-  await expect(page.getByText("No items in this category")).toBeVisible();
+  // Scoped to the region: while the page streams, React briefly keeps a hidden copy of it.
+  await expect(itemsRegion(page).getByText("No items in this category")).toBeVisible();
   await expect(productCards(page)).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Show all items" }).click();
+  await itemsRegion(page).getByRole("link", { name: "Show all items" }).click();
   await expect(page).not.toHaveURL(/category=/);
   await expect(itemCount(page)).toHaveText("4 items");
 });

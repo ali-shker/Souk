@@ -8,14 +8,20 @@ import { useCart } from "@/components/cart/cart-provider";
 import { Price } from "@/components/product/price";
 import { Button } from "@/components/ui/button";
 import { RadioGroup } from "@/components/ui/radio-group";
-import type { Product } from "@/lib/mock-data";
-import { getStock } from "@/lib/products";
+import { toCartProduct } from "@/lib/cart-product";
+import type { Product, Seller } from "@/lib/catalog-types";
+import { getStock, isSoldOut } from "@/lib/stock";
 import { cn } from "@/lib/utils";
 
 const chip =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-input bg-card px-3.5 text-sm font-medium outline-none transition-colors hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-checked:border-foreground data-checked:bg-foreground data-checked:text-background";
 
-export function PurchaseForm({ product }: { product: Product }) {
+type PurchaseFormProps = {
+  product: Product;
+  seller: Pick<Seller, "id" | "name" | "shippingPrice" | "verified">;
+};
+
+export function PurchaseForm({ product, seller }: PurchaseFormProps) {
   const { addItem, quantityInCart } = useCart();
   const uid = useId();
   const [colour, setColour] = useState(product.colours[0]?.name ?? "");
@@ -35,9 +41,7 @@ export function PurchaseForm({ product }: { product: Product }) {
   }, []);
 
   const needsSize = Boolean(product.sizes);
-  const soldOut = product.sizes
-    ? product.sizes.every((s) => s.stock === 0)
-    : (product.stock ?? 0) === 0;
+  const soldOut = isSoldOut(product);
   const stock = needsSize ? (size ? getStock(product, size) : 0) : getStock(product);
   const inCart = quantityInCart(product.id, colour, size);
   const available = Math.max(0, stock - inCart);
@@ -58,7 +62,7 @@ export function PurchaseForm({ product }: { product: Product }) {
 
   const add = () => {
     if (!canAdd) return;
-    addItem({ productId: product.id, colour, size, quantity: qty });
+    addItem({ product: toCartProduct(product, seller), colour, size, quantity: qty });
     setQuantity(1);
   };
 

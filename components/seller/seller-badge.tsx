@@ -2,7 +2,7 @@ import { BadgeCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import type { Seller } from "@/lib/mock-data";
+import type { Seller } from "@/lib/catalog-types";
 import { cn } from "@/lib/utils";
 
 export function VerifiedMark({ className }: { className?: string }) {

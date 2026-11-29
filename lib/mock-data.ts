@@ -1,10 +1,16 @@
 /**
- * Typed mock data for the Souk UI. All names, sellers and reviews are made up.
- * Prices are integer cents (USD). Images are images.unsplash.com URLs that were
- * checked to return HTTP 200.
+ * Seed source for the catalog (loaded into Postgres by db/seed.ts) plus the
+ * mock reviews and hero image the UI still reads directly. All names, sellers
+ * and reviews are made up. Prices are integer cents (USD). Images are
+ * images.unsplash.com URLs that were checked to return HTTP 200.
+ *
+ * The app must not import the catalog arrays from here; use lib/products.ts.
+ * Only relative, type-only imports: db/seed.ts runs this file with plain Node.
  */
 
-export type CategorySlug =
+import type { Colour, ProductDetails, Review, SizeOption } from "./catalog-types";
+
+type CategorySlug =
   | "fashion"
   | "jewelry"
   | "home-living"
@@ -12,14 +18,15 @@ export type CategorySlug =
   | "art"
   | "accessories";
 
-export type Category = {
+type Category = {
   slug: CategorySlug;
   name: string;
   description: string;
   image: string;
 };
 
-export type Seller = {
+type Seller = {
+  /** Seed-only key; the database assigns uuids. */
   id: string;
   slug: string;
   name: string;
@@ -38,18 +45,13 @@ export type Seller = {
   shippingPrice: number;
 };
 
-export type Colour = { name: string; hex: string };
-
-export type SizeOption = { label: string; stock: number };
-
-export type ProductDetails = {
-  material: string;
-  care: string;
-  dimensions?: string;
-  fit?: string;
+export type {
+  Category as SeedCategory,
+  Product as SeedProduct,
+  Seller as SeedSeller,
 };
 
-export type Product = {
+type Product = {
   id: string;
   slug: string;
   name: string;
@@ -74,16 +76,6 @@ export type Product = {
   details: ProductDetails;
   shipsFrom: string;
   processingTime: string;
-};
-
-export type Review = {
-  id: string;
-  productId: string;
-  author: string;
-  rating: number;
-  /** ISO date. */
-  date: string;
-  text: string;
 };
 
 const unsplash = (id: string, width = 1200) =>
@@ -1114,7 +1106,7 @@ export const reviews: Review[] = products.flatMap((product, pIndex) => {
     const day = 1 + ((pIndex * 5 + i * 11) % 27);
     return {
       id: `${product.id}-r${i + 1}`,
-      productId: product.id,
+      productSlug: product.slug,
       author: REVIEWERS[seed % REVIEWERS.length],
       rating: REVIEW_RATINGS[(pIndex + i) % REVIEW_RATINGS.length],
       date: `2026-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
