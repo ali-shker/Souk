@@ -51,3 +51,6 @@ next-env.d.ts
 
 # claude code hooks
 /.claude/hooks/.last-e2e-pass
+
+# Sentry Config File
+.env.sentry-build-plugin
